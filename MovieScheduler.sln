@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36408.4 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MovieScheduler", "MovieScheduler\MovieScheduler.csproj", "{4182A9AE-3133-4114-8B64-E8356ED6D94D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{4182A9AE-3133-4114-8B64-E8356ED6D94D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4182A9AE-3133-4114-8B64-E8356ED6D94D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4182A9AE-3133-4114-8B64-E8356ED6D94D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4182A9AE-3133-4114-8B64-E8356ED6D94D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {804F1E70-D6F6-488E-96F8-70283AFA9D83}
+	EndGlobalSection
+EndGlobal
