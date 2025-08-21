@@ -7,11 +7,39 @@
         mc:Ignorable="d"
         Title="Movie Scheduler"
         Height="720"
-        Width="1100">
+        Width="1100"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display"
+        SnapsToDevicePixels="True">
 
     <!-- Instantiate the ViewModel -->
     <Window.Resources>
         <vm:MainViewModel x:Key="MainVM"/>
+
+        <!-- Reusable styles -->
+        <Style x:Key="GridHeaderStyle" TargetType="DataGridColumnHeader">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="ContentTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}"
+                                   TextWrapping="Wrap"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"
+                                   ToolTip="{Binding}"/>
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="GroupHeaderBorder" TargetType="Border">
+            <Setter Property="Background" Value="#f5f7fa"/>
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="Margin" Value="0,8,0,0"/>
+            <Setter Property="BorderBrush" Value="#e5e9f0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
     </Window.Resources>
 
     <!-- Assign ViewModel as DataContext -->
@@ -19,7 +47,7 @@
         <StaticResource ResourceKey="MainVM"/>
     </Window.DataContext>
 
-    <DockPanel>
+    <DockPanel LastChildFill="True">
         <!-- Header -->
         <Border DockPanel.Dock="Top" Padding="12" Background="#20232a">
             <TextBlock Text="Movie Theater Scheduler"
@@ -68,7 +96,7 @@
             <TextBlock Grid.Column="5" Text="Hall" Margin="12,0,0,4"/>
             <ComboBox Grid.Row="1" Grid.Column="5"
                       ItemsSource="{Binding AvailableHalls}"
-                      SelectedItem="{Binding Hall}"/>
+                      SelectedIndex="{Binding HallIndex}"/>
 
             <StackPanel Grid.Column="6" Grid.RowSpan="2" Orientation="Horizontal" Margin="12,0,0,0">
                 <Button Command="{Binding AddCommand}" Content="Add" Padding="18,8" Margin="0,20,8,0"/>
@@ -77,45 +105,93 @@
             </StackPanel>
         </Grid>
 
-        <!-- Schedule Table -->
-        <DataGrid ItemsSource="{Binding ScheduleView}"
-                  SelectedItem="{Binding SelectedEntry}"
-                  AutoGenerateColumns="False"
-                  CanUserAddRows="False"
-                  Margin="12"
-                  IsReadOnly="True">
-            <DataGrid.GroupStyle>
-                <GroupStyle>
-                    <GroupStyle.HeaderTemplate>
-                        <DataTemplate>
-                            <Border Background="#f0f0f0" Padding="8" Margin="0,8,0,0">
-                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
-                            </Border>
-                        </DataTemplate>
-                    </GroupStyle.HeaderTemplate>
-                </GroupStyle>
-            </DataGrid.GroupStyle>
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="Date" Binding="{Binding Date, StringFormat=yyyy-MM-dd}" Width="*"/>
-                <DataGridTextColumn Header="Start" Binding="{Binding StartDateTime, StringFormat=HH:mm}" Width="*"/>
-                <DataGridTextColumn Header="End" Binding="{Binding EndDateTime, StringFormat=HH:mm}" Width="*"/>
-                <DataGridTextColumn Header="Movie" Binding="{Binding MovieName}" Width="2*"/>
-                <DataGridTextColumn Header="Theater" Binding="{Binding Theater}" Width="*"/>
-                <DataGridTextColumn Header="Hall" Binding="{Binding Hall}" Width="*"/>
-                <DataGridTextColumn Header="Duration (min)" Binding="{Binding Duration.TotalMinutes}" Width="*"/>
-            </DataGrid.Columns>
-        </DataGrid>
-
         <!-- Footer / Error display -->
         <Border DockPanel.Dock="Bottom"
                 Padding="8"
                 Background="#fff7f7"
                 BorderBrush="#ffcccc"
                 BorderThickness="1"
-                Margin="12">
+                Margin="12"
+                MinHeight="32"
+                VerticalAlignment="Bottom">
             <TextBlock Foreground="#a40000"
                        TextWrapping="Wrap"
                        Text="{Binding Error, StringFormat=Validation/Conflicts: {0}}"/>
         </Border>
+
+        <!-- Schedule Table -->
+        <DataGrid ItemsSource="{Binding ScheduleView}"
+                  SelectedItem="{Binding SelectedEntry}"
+                  AutoGenerateColumns="False"
+                  CanUserAddRows="False"
+                  Margin="12"
+                  IsReadOnly="True"
+                  HeadersVisibility="Column"
+                  ColumnHeaderStyle="{StaticResource GridHeaderStyle}"
+                  ColumnWidth="*"
+                  HorizontalAlignment="Stretch"
+                  VerticalAlignment="Stretch"
+                  ScrollViewer.CanContentScroll="True"
+                  ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                  ScrollViewer.VerticalScrollBarVisibility="Auto"
+                  GridLinesVisibility="Horizontal"
+                  EnableRowVirtualization="False"
+                  VirtualizingStackPanel.IsVirtualizing="False"
+                  VirtualizingPanel.IsVirtualizingWhenGrouping="False">
+
+            <DataGrid.GroupStyle>
+                <GroupStyle>
+                    <GroupStyle.HeaderTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource GroupHeaderBorder}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="0,0,12,0"/>
+                                    <TextBlock Text="(" Foreground="#7a7a7a"/>
+                                    <TextBlock Text="{Binding ItemCount}" Foreground="#7a7a7a" Margin="2,0,2,0"/>
+                                    <TextBlock Text="items)" Foreground="#7a7a7a"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </GroupStyle.HeaderTemplate>
+                </GroupStyle>
+            </DataGrid.GroupStyle>
+
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Date"
+                                    Binding="{Binding Date, StringFormat=yyyy-MM-dd}"
+                                    Width="1.1*"
+                                    MinWidth="110"/>
+
+                <DataGridTextColumn Header="Start"
+                                    Binding="{Binding StartDateTime, StringFormat=HH:mm}"
+                                    Width="0.8*"
+                                    MinWidth="80"/>
+
+                <DataGridTextColumn Header="End"
+                                    Binding="{Binding EndDateTime, StringFormat=HH:mm}"
+                                    Width="0.8*"
+                                    MinWidth="80"/>
+
+                <DataGridTextColumn Header="Movie"
+                                    Binding="{Binding MovieName}"
+                                    Width="2.2*"
+                                    MinWidth="180"/>
+
+                <DataGridTextColumn Header="Theater"
+                                    Binding="{Binding Theater}"
+                                    Width="1.4*"
+                                    MinWidth="140"/>
+
+                <DataGridTextColumn Header="Hall"
+                                    Binding="{Binding Hall}"
+                                    Width="0.8*"
+                                    MinWidth="80"/>
+
+                <DataGridTextColumn Header="Duration (min)"
+                                    Binding="{Binding Duration.TotalMinutes}"
+                                    Width="1*"
+                                    MinWidth="120"/>
+            </DataGrid.Columns>
+        </DataGrid>
     </DockPanel>
 </Window>
